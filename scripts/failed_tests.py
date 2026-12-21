@@ -22,7 +22,11 @@ def main(path):
         if problem is None:
             continue
         name = f"{case.get('classname')}::{case.get('name')}"
-        message = (problem.get("message") or "").splitlines()[0][:150]
+        message = (problem.get("message") or "").splitlines()[0]
+        # fixture(준비 단계)에서 실패하면 pytest가 'failed on setup with "..."' 형태로 감싼다.
+        if message.startswith('failed on setup with "'):
+            message = "(준비 단계 실패) " + message[len('failed on setup with "'):].rstrip('"')
+        message = message[:150]
         lines.append(f"- `{name}`  \n  {message}")
 
     print("\n".join(lines) if lines else "- (실패한 테스트 케이스가 없어요. 수집 단계나 설정 문제일 수 있어요.)")
