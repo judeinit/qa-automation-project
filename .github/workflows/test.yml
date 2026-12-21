@@ -2,22 +2,35 @@ name: QA 자동화 테스트
 
 # 토스 QA 글의 "스모크 → 회귀" 구조를 적용했다.
 # - push / PR: 핵심 기능만 빠르게 확인하는 스모크 테스트
-# - 매일 오전 9시 17분(한국 시간) / 수동 실행: 전체 회귀 테스트
+# - 매일 예약 실행 / 수동 실행: 전체 회귀 테스트
+#   회귀가 실패하면 GitHub 이슈를 자동으로 만들고, 다시 통과하면 이슈를 닫는다.
 on:
   push:
     branches: [ main ]
   pull_request:
     branches: [ main ]
   schedule:
-    # 정각(00분)은 GitHub 예약 실행이 몰려 늦어지거나 건너뛰는 일이 많아 17분으로 옮겼다.
+    # 오전 9시 17분(한국 시간) 예약. 정각(00분)은 예약 실행이 몰려 17분으로 옮겼다.
+    # 그래도 실제 실행은 GitHub 사정에 따라 몇 시간씩 늦어질 수 있다(실측 오후 2~3시).
     - cron: '17 0 * * *'
   workflow_dispatch:
+    inputs:
+      booker_base_url:
+        description: 'API 대상 서버 주소 (비우면 기본 서버). 잘못된 주소로 실패 알림을 시험할 수 있다.'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  issues: write
 
 jobs:
   test:
     runs-on: ubuntu-latest
     env:
       SUITE: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'regression' || 'smoke' }}
+      BOOKER_BASE_URL: ${{ inputs.booker_base_url }}
+      ISSUE_LABEL: regression-failure
 
     steps:
     - uses: actions/checkout@v4
@@ -35,11 +48,11 @@ jobs:
 
     - name: 스모크 테스트 실행
       if: env.SUITE == 'smoke'
-      run: python -m pytest -m smoke -v --headless --durations=10 --html=reports/report.html --self-contained-html
+      run: python -m pytest -m smoke -v --headless --durations=10 --junitxml=reports/junit.xml --html=reports/report.html --self-contained-html
 
     - name: 회귀 테스트 실행 (전체)
       if: env.SUITE == 'regression'
-      run: python -m pytest -v --headless --durations=10 --html=reports/report.html --self-contained-html
+      run: python -m pytest -v --headless --durations=10 --junitxml=reports/junit.xml --html=reports/report.html --self-contained-html
 
     - name: 테스트 리포트 업로드
       if: always()
@@ -47,3 +60,48 @@ jobs:
       with:
         name: ${{ env.SUITE }}-report
         path: reports/
+
+    # ---- 회귀 실패 알림 ----
+    # 예약 실행은 언제 돌지 모르니, 결과를 보러 가지 않아도 되게 실패하면 이슈를 남긴다.
+    # 이미 열린 실패 이슈가 있으면 새로 만들지 않고 댓글로 이어 붙인다(같은 장애로 이슈가 쌓이지 않게).
+    - name: 회귀 실패 시 이슈 만들기
+      if: failure() && env.SUITE == 'regression'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        EVENT: ${{ github.event_name }}
+      run: |
+        gh label create "$ISSUE_LABEL" --color B60205 --description "예약/수동 회귀 테스트 실패" --force
+
+        {
+          echo "## 회귀 테스트 실패"
+          echo
+          echo "- 실행 시각: $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') (한국 시간)"
+          echo "- 실행 방식: \`$EVENT\`"
+          echo "- 실행 기록: $RUN_URL"
+          echo "- 리포트: 실행 기록 하단 Artifacts의 \`regression-report\` (실패 스크린샷 포함)"
+          echo
+          echo "### 실패한 테스트"
+          python scripts/failed_tests.py reports/junit.xml
+        } > issue_body.md
+
+        open_issue=$(gh issue list --label "$ISSUE_LABEL" --state open --json number --jq '.[0].number')
+        if [ -n "$open_issue" ]; then
+          gh issue comment "$open_issue" --body-file issue_body.md
+          echo "이미 열린 이슈 #$open_issue 에 댓글을 남겼다."
+        else
+          gh issue create \
+            --title "회귀 테스트 실패 ($(TZ=Asia/Seoul date '+%Y-%m-%d'))" \
+            --label "$ISSUE_LABEL" \
+            --body-file issue_body.md
+        fi
+
+    - name: 회귀가 다시 통과하면 이슈 닫기
+      if: success() && env.SUITE == 'regression'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        for n in $(gh issue list --label "$ISSUE_LABEL" --state open --json number --jq '.[].number'); do
+          gh issue close "$n" --comment "회귀 테스트가 다시 통과해서 닫습니다. $RUN_URL"
+        done

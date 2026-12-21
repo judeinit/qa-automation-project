@@ -1,6 +1,9 @@
+import os
+
 import requests
 
-BASE_URL = "https://restful-booker.herokuapp.com"
+# 환경 변수로 대상 서버를 바꿀 수 있다 (예: 스테이징 서버, 또는 장애 상황 재현용 잘못된 주소).
+BASE_URL = os.getenv("BOOKER_BASE_URL") or "https://restful-booker.herokuapp.com"
 
 
 class BookingClient:
