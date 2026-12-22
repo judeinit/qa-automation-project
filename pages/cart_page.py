@@ -4,6 +4,7 @@ from pages.base_page import BasePage
 
 
 class CartPage(BasePage):
+    CART_LIST = (By.CLASS_NAME, "cart_list")
     CART_ITEM = (By.CLASS_NAME, "cart_item")
     REMOVE_BUTTON = (By.CLASS_NAME, "cart_button")
     ITEM_NAME = (By.CLASS_NAME, "inventory_item_name")
@@ -22,6 +23,8 @@ class CartPage(BasePage):
         self.wait.until(lambda d: self.count_now(self.CART_ITEM) < before)
 
     def get_cart_item_names(self):
+        # 주소가 먼저 바뀌고 화면은 조금 뒤에 그려지므로, 목록이 보일 때까지 기다린 다음 읽는다.
+        self.find(self.CART_LIST)
         return [el.text for el in self.driver.find_elements(*self.ITEM_NAME)]
 
     def go_to_checkout(self):
