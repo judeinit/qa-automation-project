@@ -29,6 +29,11 @@ class CheckoutInfoPage(BasePage):
         self.find(self.LAST_NAME).send_keys(last_name)
         self.find(self.POSTAL_CODE).send_keys(postal_code)
 
+    def get_values(self):
+        """입력칸에 실제로 들어간 값"""
+        fields = (self.FIRST_NAME, self.LAST_NAME, self.POSTAL_CODE)
+        return tuple(self.find(field).get_attribute("value") for field in fields)
+
     def click_continue(self):
         self.find_clickable(self.CONTINUE_BUTTON).click()
 

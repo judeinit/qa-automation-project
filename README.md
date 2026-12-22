@@ -43,7 +43,9 @@ qa-automation-project/
 │   │   └── test_booking.py
 │   ├── test_login.py            # UI: 로그인
 │   ├── test_inventory_cart.py   # UI: 상품 목록·장바구니
-│   └── test_checkout.py         # UI: 결제 흐름
+│   ├── test_catalog.py          # UI: 이미지·정렬·담기·상세 링크
+│   ├── test_checkout.py         # UI: 결제 흐름
+│   └── conftest.py              # 로그인 픽스처 (계정 선택)
 ├── scripts/failed_tests.py      # CI 결과(JUnit XML)에서 실패한 테스트 목록 추출
 ├── conftest.py                  # 드라이버 픽스처, 실패 시 스크린샷 저장
 ├── pytest.ini                   # smoke 마커 등록
@@ -59,7 +61,7 @@ qa-automation-project/
 | 구분 | 언제 | 무엇을 | 테스트 수 |
 |---|---|---|---|
 | **스모크** | push, PR마다 | 핵심 기능만 빠르게 (`@pytest.mark.smoke`) | 6개 |
-| **회귀** | 매일 예약 실행(오전 9시 17분 KST 예약), 수동 실행 | 전체 테스트 | 27개 |
+| **회귀** | 매일 예약 실행(오전 9시 17분 KST 예약), 수동 실행 | 전체 테스트 | 36개 |
 
 스모크 테스트: 토큰 발급, 예약 목록 조회, 예약 생성 (API) / 로그인 성공, 상품 목록 표시, 결제 완료 (UI)
 
@@ -103,11 +105,26 @@ qa-automation-project/
 | test_product_count | 상품 6개 표시 | ✅ |
 | test_add_to_cart | 장바구니 담기 | |
 | test_remove_from_cart | 장바구니에서 빼기 | |
+| test_product_images_are_different | 상품마다 다른 이미지 표시 | |
+| test_sort_by_name / test_sort_by_price | 이름·가격 정렬 4가지 | |
+| test_every_product_can_be_added | 모든 상품을 담을 수 있는지 | |
+| test_remove_from_product_list | 상품 목록에서 바로 빼기 | |
+| test_product_link_opens_same_product | 상품 이름을 누르면 같은 상품 상세가 열리는지 | |
+| test_checkout_form_keeps_typed_values | 배송 정보에 입력한 값이 그대로 들어가는지 | |
 | test_checkout_complete | 로그인 → 담기 → 배송 정보 → 주문 완료 (E2E) | ✅ |
 | test_checkout_required_fields | 이름·성·우편번호를 하나씩 비웠을 때 오류 메시지 (3건) | |
 | test_checkout_total_price | 상품 1·3·6개일 때 합계 + 세금 = 총액 (3건) | |
 | test_checkout_cancel_keeps_cart | 결제를 취소해도 장바구니 유지 | |
 | test_checkout_with_empty_cart_is_blocked | 빈 장바구니 결제 차단 — **알려진 문제(xfail)**: 현재 $0 주문이 완료됨 | |
+
+#### 테스트가 버그를 잡는지 확인하기
+
+Sauce Demo는 버그를 일부러 넣어 둔 `problem_user` 계정을 제공합니다. 같은 UI 테스트 24개를 계정만 바꿔 돌린 결과입니다.
+
+| 계정 | 통과 | 실패 | xfail |
+|---|:-:|:-:|:-:|
+| standard_user | 23 | 0 | 1 |
+| problem_user | 8 | 15 | 1 |
 
 ---
 
@@ -124,6 +141,9 @@ python -m pytest -v
 
 # API 테스트만
 python -m pytest tests/api -v
+
+# 버그가 있는 계정으로 UI 테스트 (실패하는 것이 정상)
+python -m pytest tests --ignore=tests/api -v --sauce-user problem_user
 
 # 헤드리스 모드 (CI 환경)
 python -m pytest -v --headless

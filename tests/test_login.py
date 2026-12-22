@@ -6,10 +6,10 @@ from pages.login_page import LoginPage
 
 # 정상 로그인 테스트
 @pytest.mark.smoke
-def test_login_success(driver):
+def test_login_success(driver, sauce_user):
     page = LoginPage(driver)
     page.open()
-    page.enter_username("standard_user")
+    page.enter_username(sauce_user)
     page.enter_password("secret_sauce")
     page.click_login()
     assert WebDriverWait(driver, 10).until(EC.url_contains("inventory")), "로그인 성공 후 인벤토리 페이지로 이동해야 함"

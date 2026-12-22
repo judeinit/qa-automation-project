@@ -19,6 +19,13 @@ on:
         description: 'API 대상 서버 주소 (비우면 기본 서버). 잘못된 주소로 실패 알림을 시험할 수 있다.'
         required: false
         default: ''
+      sauce_user:
+        description: 'UI 테스트 계정. 버그가 있는 계정을 고르면 실패하는 것이 정상이며, 이슈는 만들지 않는다.'
+        type: choice
+        default: standard_user
+        options:
+          - standard_user
+          - problem_user
 
 permissions:
   contents: read
@@ -30,6 +37,7 @@ jobs:
     env:
       SUITE: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'regression' || 'smoke' }}
       BOOKER_BASE_URL: ${{ inputs.booker_base_url }}
+      SAUCE_USER: ${{ inputs.sauce_user || 'standard_user' }}
       ISSUE_LABEL: regression-failure
 
     steps:
@@ -48,11 +56,11 @@ jobs:
 
     - name: 스모크 테스트 실행
       if: env.SUITE == 'smoke'
-      run: python -m pytest -m smoke -v --headless --durations=10 --junitxml=reports/junit.xml --html=reports/report.html --self-contained-html
+      run: python -m pytest -m smoke -v --headless --sauce-user "$SAUCE_USER" --durations=10 --junitxml=reports/junit.xml --html=reports/report.html --self-contained-html
 
     - name: 회귀 테스트 실행 (전체)
       if: env.SUITE == 'regression'
-      run: python -m pytest -v --headless --durations=10 --junitxml=reports/junit.xml --html=reports/report.html --self-contained-html
+      run: python -m pytest -v --headless --sauce-user "$SAUCE_USER" --durations=10 --junitxml=reports/junit.xml --html=reports/report.html --self-contained-html
 
     - name: 테스트 리포트 업로드
       if: always()
@@ -65,7 +73,7 @@ jobs:
     # 예약 실행은 언제 돌지 모르니, 결과를 보러 가지 않아도 되게 실패하면 이슈를 남긴다.
     # 이미 열린 실패 이슈가 있으면 새로 만들지 않고 댓글로 이어 붙인다(같은 장애로 이슈가 쌓이지 않게).
     - name: 회귀 실패 시 이슈 만들기
-      if: failure() && env.SUITE == 'regression'
+      if: failure() && env.SUITE == 'regression' && env.SAUCE_USER == 'standard_user'
       env:
         GH_TOKEN: ${{ github.token }}
         RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -97,7 +105,7 @@ jobs:
         fi
 
     - name: 회귀가 다시 통과하면 이슈 닫기
-      if: success() && env.SUITE == 'regression'
+      if: success() && env.SUITE == 'regression' && env.SAUCE_USER == 'standard_user'
       env:
         GH_TOKEN: ${{ github.token }}
         RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

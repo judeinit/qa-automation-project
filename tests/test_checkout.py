@@ -7,22 +7,9 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 from pages.cart_page import CartPage
 from pages.checkout_page import CheckoutCompletePage, CheckoutInfoPage, CheckoutOverviewPage
-from pages.inventory_page import InventoryPage
-from pages.login_page import LoginPage
 
 # 사이트에 세율이 적혀 있지 않아, 화면에 나온 금액에서 역산한 값이다.
 TAX_RATE = Decimal("0.08")
-
-
-@pytest.fixture
-def inventory(driver):
-    """로그인해서 상품 목록 화면까지 간다."""
-    page = LoginPage(driver)
-    page.open()
-    page.enter_username("standard_user")
-    page.enter_password("secret_sauce")
-    page.click_login()
-    return InventoryPage(driver)
 
 
 def start_checkout(inventory, item_count):
@@ -50,6 +37,16 @@ def test_checkout_complete(driver, inventory):
     complete.wait_until_open()
     assert complete.get_header() == "Thank you for your order!"
     assert inventory.count_now(inventory.CART_BADGE) == 0, "주문이 끝나면 장바구니가 비어야 함"
+
+
+# 입력한 값이 각 칸에 그대로 들어가는지
+def test_checkout_form_keeps_typed_values(driver, inventory):
+    start_checkout(inventory, item_count=1)
+
+    info = CheckoutInfoPage(driver)
+    info.fill("Jude", "Test", "12345")
+
+    assert info.get_values() == ("Jude", "Test", "12345")
 
 
 # 필수 정보를 하나씩 비웠을 때
