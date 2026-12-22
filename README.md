@@ -145,4 +145,6 @@ python -m pytest -v --keep-open
 
 ## 📝 관련 글
 
+- [결제 흐름 E2E 테스트를 만들다가 0달러 주문을 발견했다](https://judeinit.github.io/posts/checkout-e2e-test/)
+- [실패하면 GitHub 이슈가 알아서 생기게 만들기](https://judeinit.github.io/posts/regression-failure-issue/)
 - [한 번도 안 돌던 CI를 켰더니 테스트가 깨졌다 — 실패 스크린샷으로 원인 찾기](https://judeinit.github.io/posts/ci-failed-cart-test/)
