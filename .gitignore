@@ -17,3 +17,7 @@ Thumbs.db
 
 # 실패 스크린샷
 reports/
+
+# 기준 이미지는 CI(리눅스)에서 만든 것만 올린다
+tests/visual/baseline/*
+!tests/visual/baseline/linux/

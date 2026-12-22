@@ -1,0 +1,26 @@
+name: 화면 비교 기준 이미지 만들기
+
+# 화면을 의도적으로 바꿨을 때 수동으로 실행한다.
+# 결과를 바로 커밋하지 않고 아티팩트로 올린다. 사람이 눈으로 확인한 뒤 저장소에 넣는다.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - run: pip install -r requirements.txt
+    - uses: browser-actions/setup-chrome@v1
+    - run: python -m pytest tests/visual -v --headless --update-baseline
+    - uses: actions/upload-artifact@v4
+      with:
+        name: visual-baseline
+        path: tests/visual/baseline/linux/
+        if-no-files-found: error

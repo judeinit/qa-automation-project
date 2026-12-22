@@ -5,6 +5,8 @@ from selenium.webdriver.chrome.options import Options
 def pytest_addoption(parser):
     parser.addoption("--keep-open", action="store_true", default=False)
     parser.addoption("--headless", action="store_true", default=False)
+    parser.addoption("--update-baseline", action="store_true", default=False,
+                     help="화면 비교 테스트의 기준 이미지를 새로 만든다")
     # Sauce Demo는 버그를 일부러 넣어 둔 계정을 함께 제공한다 (예: problem_user).
     parser.addoption("--sauce-user", default="standard_user", help="UI 테스트에 쓸 Sauce Demo 계정")
 

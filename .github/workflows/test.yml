@@ -27,6 +27,7 @@ on:
           - standard_user
           - problem_user
           - error_user
+          - visual_user
 
 permissions:
   contents: read
