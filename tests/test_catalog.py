@@ -53,3 +53,17 @@ def test_product_link_opens_same_product(inventory):
             wrong[name] = opened
         inventory.back_to_list()
     assert wrong == {}, f"다른 상품이 열림: {wrong}"
+
+
+# 상세 화면의 설명과 가격이 목록에 나온 것과 같은지
+def test_product_detail_matches_list(inventory):
+    names = inventory.get_product_names()
+    expected = inventory.get_product_infos()
+    wrong = {}
+    for i, name in enumerate(names):
+        inventory.open_detail(i)
+        shown = inventory.get_detail_info()
+        if shown != expected[i]:
+            wrong[name] = shown
+        inventory.back_to_list()
+    assert wrong == {}, f"목록과 다르게 나온 상품 (설명, 가격): {wrong}"

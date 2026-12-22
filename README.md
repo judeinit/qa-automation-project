@@ -61,7 +61,7 @@ qa-automation-project/
 | 구분 | 언제 | 무엇을 | 테스트 수 |
 |---|---|---|---|
 | **스모크** | push, PR마다 | 핵심 기능만 빠르게 (`@pytest.mark.smoke`) | 6개 |
-| **회귀** | 매일 예약 실행(오전 9시 17분 KST 예약), 수동 실행 | 전체 테스트 | 36개 |
+| **회귀** | 매일 예약 실행(오전 9시 17분 KST 예약), 수동 실행 | 전체 테스트 | 37개 |
 
 스모크 테스트: 토큰 발급, 예약 목록 조회, 예약 생성 (API) / 로그인 성공, 상품 목록 표시, 결제 완료 (UI)
 
@@ -110,6 +110,7 @@ qa-automation-project/
 | test_every_product_can_be_added | 모든 상품을 담을 수 있는지 | |
 | test_remove_from_product_list | 상품 목록에서 바로 빼기 | |
 | test_product_link_opens_same_product | 상품 이름을 누르면 같은 상품 상세가 열리는지 | |
+| test_product_detail_matches_list | 상세 화면의 설명·가격이 목록과 같은지 | |
 | test_checkout_form_keeps_typed_values | 배송 정보에 입력한 값이 그대로 들어가는지 | |
 | test_checkout_complete | 로그인 → 담기 → 배송 정보 → 주문 완료 (E2E) | ✅ |
 | test_checkout_required_fields | 이름·성·우편번호를 하나씩 비웠을 때 오류 메시지 (3건) | |
@@ -119,12 +120,13 @@ qa-automation-project/
 
 #### 테스트가 버그를 잡는지 확인하기
 
-Sauce Demo는 버그를 일부러 넣어 둔 `problem_user` 계정을 제공합니다. 같은 UI 테스트 24개를 계정만 바꿔 돌린 결과입니다.
+Sauce Demo는 버그를 일부러 넣어 둔 계정을 제공합니다. 같은 UI 테스트 25개를 계정만 바꿔 돌린 결과입니다.
 
 | 계정 | 통과 | 실패 | xfail |
 |---|:-:|:-:|:-:|
-| standard_user | 23 | 0 | 1 |
-| problem_user | 8 | 15 | 1 |
+| standard_user | 24 | 0 | 1 |
+| problem_user | 8 | 16 | 1 |
+| error_user | 12 | 12 | 1 |
 
 ---
 
@@ -160,6 +162,7 @@ python -m pytest -v --keep-open
 - **pytest fixture**: 테스트용 예약을 만들고 테스트가 끝나면 지우는 정리(teardown)까지 자동화
 - **smoke 마커 + CI 분기**: push마다 빠른 확인, 매일 전체 회귀
 - **실패 증거 자동 저장**: 실패한 순간의 스크린샷과 HTML을 CI 아티팩트로 저장
+- **브라우저 콘솔 오류 기록**: 실패하면 화면에 보이지 않는 자바스크립트 오류까지 결과에 표시
 - **회귀 실패 알림**: 실패하면 GitHub 이슈 자동 생성, 다시 통과하면 자동 닫기
 - 정상·실패·경계값(한글, 특수문자, 긴 이름) 케이스 포함
 

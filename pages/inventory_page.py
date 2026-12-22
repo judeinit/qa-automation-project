@@ -10,6 +10,7 @@ class InventoryPage(BasePage):
     ITEM_NAME = (By.CLASS_NAME, "inventory_item_name")
     ITEM = (By.CLASS_NAME, "inventory_item")
     ITEM_PRICE = (By.CLASS_NAME, "inventory_item_price")
+    ITEM_DESC = (By.CLASS_NAME, "inventory_item_desc")
     ITEM_IMAGE = (By.CSS_SELECTOR, "img.inventory_item_img")
     ITEM_BUTTON = (By.TAG_NAME, "button")
     SORT = (By.CSS_SELECTOR, "[data-test='product-sort-container']")
@@ -17,6 +18,8 @@ class InventoryPage(BasePage):
     # data-test='inventory-item-name'은 목록 화면에도 있어서, 화면이 바뀌기 전에 읽으면
     # 목록의 첫 상품이 잡힌다. 상세 화면에만 있는 클래스로 찾는다.
     DETAIL_NAME = (By.CLASS_NAME, "inventory_details_name")
+    DETAIL_DESC = (By.CLASS_NAME, "inventory_details_desc")
+    DETAIL_PRICE = (By.CLASS_NAME, "inventory_details_price")
     ADD_BUTTON = (By.CLASS_NAME, "btn_inventory")
     ADD_TO_CART_BUTTON = (By.CSS_SELECTOR, "button[data-test^='add-to-cart']")
     CART_BADGE = (By.CLASS_NAME, "shopping_cart_badge")
@@ -45,6 +48,18 @@ class InventoryPage(BasePage):
 
     def get_product_prices(self):
         return [Decimal(el.text.replace("$", "")) for el in self.find_all(self.ITEM_PRICE)]
+
+    def get_product_infos(self):
+        """목록에 나온 상품별 (설명, 가격) 문구"""
+        descriptions = [el.text for el in self.find_all(self.ITEM_DESC)]
+        prices = [el.text for el in self.find_all(self.ITEM_PRICE)]
+        return list(zip(descriptions, prices))
+
+    def get_detail_info(self):
+        """상세 화면의 (설명, 가격) 문구. 설명이 없으면 빈 문자열을 돌려준다."""
+        price = self.find(self.DETAIL_PRICE).text
+        descriptions = self.driver.find_elements(*self.DETAIL_DESC)
+        return (descriptions[0].text if descriptions else ""), price
 
     def get_image_urls(self):
         return [el.get_attribute("src") for el in self.find_all(self.ITEM_IMAGE)]

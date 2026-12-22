@@ -26,6 +26,7 @@ on:
         options:
           - standard_user
           - problem_user
+          - error_user
 
 permissions:
   contents: read

@@ -18,6 +18,7 @@ def driver(request):
         "profile.password_manager_enabled": False,
         "profile.password_manager_leak_detection": False,
     })
+    options.set_capability("goog:loggingPrefs", {"browser": "ALL"})
     options.add_argument("--disable-features=PasswordLeakDetection,PasswordManagerOnboarding")
     if request.config.getoption("--headless"):
         options.add_argument("--headless")
@@ -32,6 +33,18 @@ def driver(request):
     if not keep_open:
         driver.quit()
 
+# 정상 계정에서도 늘 나오는 콘솔 메시지. 실패 원인과 상관없으므로 뺀다.
+CONSOLE_NOISE = ("Failed to load resource", "Permissions policy violation")
+
+
+def get_console_errors(driver):
+    messages = [
+        entry["message"].splitlines()[0] for entry in driver.get_log("browser")
+        if entry["level"] == "SEVERE" and not any(noise in entry["message"] for noise in CONSOLE_NOISE)
+    ]
+    return list(dict.fromkeys(messages))  # 같은 오류는 한 번만
+
+
 # 테스트가 실패하면 스크린샷과 페이지 HTML을 reports/ 폴더에 남긴다.
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
@@ -45,3 +58,7 @@ def pytest_runtest_makereport(item, call):
             driver.save_screenshot(f"reports/{item.name}.png")
             with open(f"reports/{item.name}.html", "w", encoding="utf-8") as f:
                 f.write(driver.page_source)
+            # 화면만 봐서는 모르는 자바스크립트 오류를 실패 메시지 아래에 함께 보여 준다.
+            errors = get_console_errors(driver)
+            if errors:
+                report.sections.append(("브라우저 콘솔 오류", "\n".join(errors)))
