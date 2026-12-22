@@ -45,6 +45,7 @@ qa-automation-project/
 │   ├── test_inventory_cart.py   # UI: 상품 목록·장바구니
 │   ├── test_catalog.py          # UI: 이미지·정렬·담기·상세 링크
 │   ├── test_checkout.py         # UI: 결제 흐름
+│   ├── visual/                  # UI: 스크린샷 비교, 기준 이미지
 │   └── conftest.py              # 로그인 픽스처 (계정 선택)
 ├── scripts/failed_tests.py      # CI 결과(JUnit XML)에서 실패한 테스트 목록 추출
 ├── conftest.py                  # 드라이버 픽스처, 실패 시 스크린샷 저장
@@ -61,7 +62,7 @@ qa-automation-project/
 | 구분 | 언제 | 무엇을 | 테스트 수 |
 |---|---|---|---|
 | **스모크** | push, PR마다 | 핵심 기능만 빠르게 (`@pytest.mark.smoke`) | 6개 |
-| **회귀** | 매일 예약 실행(오전 9시 17분 KST 예약), 수동 실행 | 전체 테스트 | 37개 |
+| **회귀** | 매일 예약 실행(오전 9시 17분 KST 예약), 수동 실행 | 전체 테스트 | 43개 |
 
 스모크 테스트: 토큰 발급, 예약 목록 조회, 예약 생성 (API) / 로그인 성공, 상품 목록 표시, 결제 완료 (UI)
 
@@ -117,16 +118,24 @@ qa-automation-project/
 | test_checkout_total_price | 상품 1·3·6개일 때 합계 + 세금 = 총액 (3건) | |
 | test_checkout_cancel_keeps_cart | 결제를 취소해도 장바구니 유지 | |
 | test_checkout_with_empty_cart_is_blocked | 빈 장바구니 결제 차단 — **알려진 문제(xfail)**: 현재 $0 주문이 완료됨 | |
+| test_screen_matches_baseline | 화면 6개를 기준 이미지와 픽셀 단위로 비교 | |
 
 #### 테스트가 버그를 잡는지 확인하기
 
-Sauce Demo는 버그를 일부러 넣어 둔 계정을 제공합니다. 같은 UI 테스트 25개를 계정만 바꿔 돌린 결과입니다.
+Sauce Demo는 버그를 일부러 넣어 둔 계정을 제공합니다. 같은 UI 테스트 31개를 계정만 바꿔 돌린 결과입니다.
 
 | 계정 | 통과 | 실패 | xfail |
 |---|:-:|:-:|:-:|
-| standard_user | 24 | 0 | 1 |
-| problem_user | 8 | 16 | 1 |
-| error_user | 12 | 12 | 1 |
+| standard_user | 30 | 0 | 1 |
+| problem_user | 10 | 20 | 1 |
+| error_user | 16 | 14 | 1 |
+| visual_user | 21 | 9 | 1 |
+
+#### 화면 비교 기준 이미지
+
+- 글꼴이 운영체제마다 다르게 그려져서, 저장소에는 CI(리눅스)에서 만든 기준 이미지만 둡니다. 다른 환경에서는 `python -m pytest tests/visual --headless --update-baseline`으로 먼저 만들어야 하며, 없으면 건너뜁니다.
+- 화면을 의도적으로 바꿨다면 Actions의 "화면 비교 기준 이미지 만들기"를 실행하고, 결과를 눈으로 확인한 뒤 `tests/visual/baseline/linux/`에 커밋합니다.
+- 실패하면 달라진 곳을 표시한 이미지가 리포트의 `visual/` 폴더에 남습니다.
 
 ---
 
@@ -168,6 +177,8 @@ python -m pytest -v --keep-open
 
 ## 📝 관련 글
 
+- [스크린샷을 비교하는 시각적 회귀 테스트](https://judeinit.github.io/posts/visual-regression-test/)
+- [버그투성이 계정에서도 내 테스트는 전부 통과했다](https://judeinit.github.io/posts/problem-user-test/)
 - [결제 흐름 E2E 테스트를 만들다가 0달러 주문을 발견했다](https://judeinit.github.io/posts/checkout-e2e-test/)
 - [실패하면 GitHub 이슈가 알아서 생기게 만들기](https://judeinit.github.io/posts/regression-failure-issue/)
 - [한 번도 안 돌던 CI를 켰더니 테스트가 깨졌다 — 실패 스크린샷으로 원인 찾기](https://judeinit.github.io/posts/ci-failed-cart-test/)
