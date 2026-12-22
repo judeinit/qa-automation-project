@@ -34,14 +34,16 @@ qa-automation-project/
 ├── pages/                       # Page Object Model
 │   ├── login_page.py
 │   ├── inventory_page.py
-│   └── cart_page.py
+│   ├── cart_page.py
+│   └── checkout_page.py         # 배송 정보 → 주문 확인 → 주문 완료
 ├── tests/
 │   ├── api/                     # API 테스트
 │   │   ├── conftest.py          # 클라이언트·토큰·테스트 예약 픽스처
 │   │   ├── test_auth.py
 │   │   └── test_booking.py
 │   ├── test_login.py            # UI: 로그인
-│   └── test_inventory_cart.py   # UI: 상품 목록·장바구니
+│   ├── test_inventory_cart.py   # UI: 상품 목록·장바구니
+│   └── test_checkout.py         # UI: 결제 흐름
 ├── scripts/failed_tests.py      # CI 결과(JUnit XML)에서 실패한 테스트 목록 추출
 ├── conftest.py                  # 드라이버 픽스처, 실패 시 스크린샷 저장
 ├── pytest.ini                   # smoke 마커 등록
@@ -56,10 +58,10 @@ qa-automation-project/
 
 | 구분 | 언제 | 무엇을 | 테스트 수 |
 |---|---|---|---|
-| **스모크** | push, PR마다 | 핵심 기능만 빠르게 (`@pytest.mark.smoke`) | 5개 |
-| **회귀** | 매일 예약 실행(오전 9시 17분 KST 예약), 수동 실행 | 전체 테스트 | 18개 |
+| **스모크** | push, PR마다 | 핵심 기능만 빠르게 (`@pytest.mark.smoke`) | 6개 |
+| **회귀** | 매일 예약 실행(오전 9시 17분 KST 예약), 수동 실행 | 전체 테스트 | 27개 |
 
-스모크 테스트: 토큰 발급, 예약 목록 조회, 예약 생성 (API) / 로그인 성공, 상품 목록 표시 (UI)
+스모크 테스트: 토큰 발급, 예약 목록 조회, 예약 생성 (API) / 로그인 성공, 상품 목록 표시, 결제 완료 (UI)
 
 > GitHub Actions 예약 실행은 서버 사정에 따라 늦어집니다. 실측으로는 매일 오후 2~3시쯤 실행됐습니다.
 
@@ -101,6 +103,11 @@ qa-automation-project/
 | test_product_count | 상품 6개 표시 | ✅ |
 | test_add_to_cart | 장바구니 담기 | |
 | test_remove_from_cart | 장바구니에서 빼기 | |
+| test_checkout_complete | 로그인 → 담기 → 배송 정보 → 주문 완료 (E2E) | ✅ |
+| test_checkout_required_fields | 이름·성·우편번호를 하나씩 비웠을 때 오류 메시지 (3건) | |
+| test_checkout_total_price | 상품 1·3·6개일 때 합계 + 세금 = 총액 (3건) | |
+| test_checkout_cancel_keeps_cart | 결제를 취소해도 장바구니 유지 | |
+| test_checkout_with_empty_cart_is_blocked | 빈 장바구니 결제 차단 — **알려진 문제(xfail)**: 현재 $0 주문이 완료됨 | |
 
 ---
 

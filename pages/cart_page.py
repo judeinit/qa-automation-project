@@ -7,6 +7,7 @@ class CartPage(BasePage):
     CART_ITEM = (By.CLASS_NAME, "cart_item")
     REMOVE_BUTTON = (By.CLASS_NAME, "cart_button")
     ITEM_NAME = (By.CLASS_NAME, "inventory_item_name")
+    CHECKOUT_BUTTON = (By.ID, "checkout")
 
     def get_cart_items(self):
         return self.driver.find_elements(*self.CART_ITEM)
@@ -22,3 +23,6 @@ class CartPage(BasePage):
 
     def get_cart_item_names(self):
         return [el.text for el in self.driver.find_elements(*self.ITEM_NAME)]
+
+    def go_to_checkout(self):
+        self.find_clickable(self.CHECKOUT_BUTTON).click()
