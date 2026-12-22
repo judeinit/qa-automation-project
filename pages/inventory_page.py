@@ -1,7 +1,6 @@
 from decimal import Decimal
 
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import Select
 
 from pages.base_page import BasePage
@@ -14,7 +13,10 @@ class InventoryPage(BasePage):
     ITEM_IMAGE = (By.CSS_SELECTOR, "img.inventory_item_img")
     ITEM_BUTTON = (By.TAG_NAME, "button")
     SORT = (By.CSS_SELECTOR, "[data-test='product-sort-container']")
-    DETAIL_NAME = (By.CSS_SELECTOR, "[data-test='inventory-item-name']")
+    LIST = (By.CLASS_NAME, "inventory_list")
+    # data-test='inventory-item-name'은 목록 화면에도 있어서, 화면이 바뀌기 전에 읽으면
+    # 목록의 첫 상품이 잡힌다. 상세 화면에만 있는 클래스로 찾는다.
+    DETAIL_NAME = (By.CLASS_NAME, "inventory_details_name")
     ADD_BUTTON = (By.CLASS_NAME, "btn_inventory")
     ADD_TO_CART_BUTTON = (By.CSS_SELECTOR, "button[data-test^='add-to-cart']")
     CART_BADGE = (By.CLASS_NAME, "shopping_cart_badge")
@@ -59,9 +61,8 @@ class InventoryPage(BasePage):
     def open_detail(self, index):
         """index번째 상품 이름을 눌러 상세 화면으로 가서, 거기 나온 상품 이름을 돌려준다."""
         self.find_all(self.ITEM_NAME)[index].click()
-        self.wait.until(EC.url_contains("inventory-item.html"))
         return self.find(self.DETAIL_NAME).text
 
     def back_to_list(self):
         self.driver.back()
-        self.wait.until(EC.url_contains("inventory.html"))
+        self.find(self.LIST)
