@@ -20,6 +20,7 @@ class InventoryPage(BasePage):
     DETAIL_NAME = (By.CLASS_NAME, "inventory_details_name")
     DETAIL_DESC = (By.CLASS_NAME, "inventory_details_desc")
     DETAIL_PRICE = (By.CLASS_NAME, "inventory_details_price")
+    BACK_TO_PRODUCTS = (By.ID, "back-to-products")
     ADD_BUTTON = (By.CLASS_NAME, "btn_inventory")
     ADD_TO_CART_BUTTON = (By.CSS_SELECTOR, "button[data-test^='add-to-cart']")
     CART_BADGE = (By.CLASS_NAME, "shopping_cart_badge")
@@ -77,6 +78,10 @@ class InventoryPage(BasePage):
         """index번째 상품 이름을 눌러 상세 화면으로 가서, 거기 나온 상품 이름을 돌려준다."""
         self.find_all(self.ITEM_NAME)[index].click()
         return self.find(self.DETAIL_NAME).text
+
+    def click_back_to_products(self):
+        """상세 화면의 Back to products 버튼"""
+        self.find_clickable(self.BACK_TO_PRODUCTS).click()
 
     def back_to_list(self):
         self.driver.back()

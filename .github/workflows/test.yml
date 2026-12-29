@@ -28,6 +28,7 @@ on:
           - problem_user
           - error_user
           - visual_user
+          - performance_glitch_user
 
 permissions:
   contents: read

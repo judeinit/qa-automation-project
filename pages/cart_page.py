@@ -9,6 +9,7 @@ class CartPage(BasePage):
     REMOVE_BUTTON = (By.CLASS_NAME, "cart_button")
     ITEM_NAME = (By.CLASS_NAME, "inventory_item_name")
     CHECKOUT_BUTTON = (By.ID, "checkout")
+    CONTINUE_SHOPPING = (By.ID, "continue-shopping")
 
     def get_cart_items(self):
         return self.driver.find_elements(*self.CART_ITEM)
@@ -26,6 +27,9 @@ class CartPage(BasePage):
         # 주소가 먼저 바뀌고 화면은 조금 뒤에 그려지므로, 목록이 보일 때까지 기다린 다음 읽는다.
         self.find(self.CART_LIST)
         return [el.text for el in self.driver.find_elements(*self.ITEM_NAME)]
+
+    def click_continue_shopping(self):
+        self.find_clickable(self.CONTINUE_SHOPPING).click()
 
     def go_to_checkout(self):
         self.find_clickable(self.CHECKOUT_BUTTON).click()
