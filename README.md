@@ -16,8 +16,9 @@
 | | 상품·장바구니 | 이미지, 정렬, 담기·빼기, 상세 화면 | 12 |
 | | 결제 | 주문 완료(E2E), 필수 입력, 금액 계산, 취소 | 10 |
 | | 화면 비교 | 화면 6개를 기준 이미지와 픽셀 단위로 비교 | 6 |
+| | 속도 | 상품 목록이 3초 안에 나오는지 | 4 |
 | API · [Restful Booker](https://restful-booker.herokuapp.com) | 인증·예약 | 토큰, 예약 생성·조회·수정·삭제, 권한, 한글·특수문자 | 12 |
-| **합계** | | | **43** |
+| **합계** | | | **47** |
 
 알려진 문제 1건은 `xfail`로 표시했습니다. 장바구니가 비어 있어도 $0 주문이 완료됩니다.
 
@@ -30,13 +31,14 @@ Sauce Demo에는 일부러 버그를 넣어 둔 계정이 있습니다. 이 계�
 | `problem_user` | 6 | 0 | **6** |
 | `error_user` | 7 | 6 | **7** |
 | `visual_user` | 7 | 1 | **7** |
+| `performance_glitch_user` | 1 | 0 | **1** |
 
 ## CI
 
 | 구분 | 실행 시점 | 테스트 |
 |---|---|--:|
 | 스모크 | push, PR | 6 |
-| 회귀 | 매일, 수동 | 43 |
+| 회귀 | 매일, 수동 | 47 |
 
 - 회귀가 실패하면 실패 목록을 담은 GitHub 이슈를 만들고, 다시 통과하면 닫습니다.
 - 실패한 순간의 스크린샷, HTML, 브라우저 콘솔 오류를 리포트에 남깁니다.
@@ -87,3 +89,4 @@ scripts/             CI 결과에서 실패 목록 추출
 - [버그투성이 계정에서도 내 테스트는 전부 통과했다](https://judeinit.github.io/posts/problem-user-test/)
 - [처음 보는 버그도 잡을까?](https://judeinit.github.io/posts/error-user-test/)
 - [버튼이 엉뚱한 곳에 있어도 테스트는 통과한다](https://judeinit.github.io/posts/visual-regression-test/)
+- [5초씩 멈추는데 테스트는 전부 통과했다](https://judeinit.github.io/posts/performance-glitch-test/)
